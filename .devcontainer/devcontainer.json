@@ -1,0 +1,15 @@
+// 2026: GitHub Codespaces / Dev Containers - use the checkout in the browser without installing anything.
+// "Open in GitHub Codespaces" in README.md creates a cloud machine with JDK 17. The jar is built once when the
+// codespace is created (postCreateCommand). The checkout is interactive, so it is started by hand in the terminal:
+//   ./run.sh                    the menu
+//   ./run.sh args 1-2_3-6 333   with a purchase and a bonus card for menu item 3
+//   ./run.sh demo / ./run.sh test
+{
+  "name": "Self-service checkout (JDK 17)",
+  "image": "mcr.microsoft.com/devcontainers/java:1-17-bookworm",
+  "postCreateCommand": "./run.sh build",
+  "customizations": {
+    "codespaces": { "openFiles": ["README.md", "SelfServiceCheckout/src/runner/ApplicationRunner.java"] },
+    "vscode": { "extensions": ["vscjava.vscode-java-pack"] }
+  }
+}

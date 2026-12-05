@@ -1,5 +1,9 @@
 package database;
 
+/* Описание (2026): «база данных» магазина — каталог из 9 товаров: цена в долларах и признак акционного
+ * товара (isStock, в списке — "Stock item!": на него действует скидка 10% при покупке больше 5 штук).
+ * id товара — его порядковый номер (ordinal), returnProductById ищет по нему.
+ * fix 2026: опечатка returnProductbyId -> returnProductById. */
 public enum Products {
 	MILK(2, false),
 	PORK(25, true),
@@ -27,7 +31,7 @@ public enum Products {
 		return isStock;
 	}
 	
-	public static Products returnProductbyId (String i) {
+	public static Products returnProductById (String i) {
 		Products[] arrayOfProducts = Products.values();
 		return arrayOfProducts[Integer.valueOf(i)];
 	}

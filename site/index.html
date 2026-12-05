@@ -1,0 +1,300 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Self-service checkout</title>
+<meta name="description" content="A console self-service checkout written in Java in 2023: recorded sessions of the real program, how a receipt is computed, and nine bugs of 2023 replayed next to the fixed code.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231E2A3A'/%3E%3Cpath d='M9 6h14v20l-2.3-1.6L18.3 26 16 24.4 13.7 26l-2.4-1.6L9 26z' fill='%23FFF8E7'/%3E%3Cpath d='M12 11h8M12 15h8M12 19h5' stroke='%23E2574C' stroke-width='1.8'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600&family=Courier+Prime:wght@400;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #E9EDF2;
+    --sheet: #FFFFFF;
+    --ink: #1E2A3A;
+    --ink-soft: #5A6678;
+    --rule: #CBD3DE;
+    --red: #E2574C;
+    --red-deep: #B23A31;
+    --paper: #FFF8E7;
+    --paper-ink: #2B2620;
+    --term: #121A24;
+    --term-ink: #DCE6F2;
+    --term-dim: #7F8DA1;
+    --input: #FFD166;
+    --ok: #2E9E6B; --ok-w: #DDF3E8;
+    --bad: #C8423A; --bad-w: #FBE3E1;
+    --mono: "DM Mono", ui-monospace, Consolas, monospace;
+    --receipt: "Courier Prime", "Courier New", monospace;
+    --sans: "Space Grotesk", system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.55 var(--sans); }
+  a { color: var(--red-deep); }
+  :focus-visible { outline: 3px solid var(--red); outline-offset: 2px; }
+  .wrap { max-width: 1200px; margin: 0 auto; padding: 0 16px; }
+  code { font: 0.86em var(--mono); background: rgba(30,42,58,.08); padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere; }
+  .hero-grid > *, .sess > *, .pair > *, .g3 > *, .bugs > * { min-width: 0; }
+
+  header.hero { padding: 44px 0 36px; }
+  .hero-grid { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr); gap: 40px; align-items: center; }
+  .kicker { font: 500 13px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--red-deep); margin: 0 0 10px; }
+  h1 { font: 600 clamp(42px, 6vw, 70px)/1 var(--sans); margin: 0 0 18px; letter-spacing: -0.02em; }
+  h1 span { color: var(--red); }
+  .hero p { font-size: 19px; color: var(--ink-soft); max-width: 33em; margin: 0 0 14px; }
+  .hero p.recorded { font: 13px/1.5 var(--mono); }
+  .links { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+  .btn { display: inline-block; font: 600 16px var(--sans); text-decoration: none; padding: 10px 16px; border-radius: 6px;
+    border: 2px solid var(--ink); color: var(--ink); background: transparent; cursor: pointer; }
+  .btn.primary { background: var(--ink); color: var(--bg); }
+
+  /* the paper receipt */
+  .paper { position: relative; background: var(--paper); color: var(--paper-ink); font: 14px/1.45 var(--receipt); white-space: pre;
+    tab-size: 8; padding: 22px 20px 30px; margin: 0 auto; width: max-content; max-width: 100%; overflow-x: auto;
+    box-shadow: 0 10px 30px rgba(30,42,58,.18); transform: rotate(-1.2deg);
+    -webkit-mask: radial-gradient(circle 7px at 50% 100%, transparent 98%, #000) 0 0 / 18px 100% repeat-x;
+            mask: radial-gradient(circle 7px at 50% 100%, transparent 98%, #000) 0 0 / 18px 100% repeat-x; }
+  .paper b { font-weight: 700; }
+  .paper.flat { transform: none; box-shadow: 0 4px 14px rgba(30,42,58,.14); }
+
+  section { padding: 46px 0; border-top: 1px solid var(--rule); }
+  h2 { font: 600 clamp(30px, 4vw, 44px)/1.05 var(--sans); margin: 0 0 10px; letter-spacing: -0.01em; }
+  h3 { margin: 0 0 6px; font-size: 18px; }
+  .lede { color: var(--ink-soft); max-width: 56em; margin: 0 0 24px; }
+  .note { font-size: 15px; color: var(--ink-soft); }
+  .card { background: var(--sheet); border: 1px solid var(--rule); border-radius: 10px; padding: 18px; }
+
+  .tabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 14px; }
+  .tabs button { font: 600 14px var(--sans); padding: 8px 12px; border-radius: 6px; border: 1px solid var(--rule); background: var(--sheet);
+    color: var(--ink); cursor: pointer; text-align: left; }
+  .tabs button[aria-selected="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+  .sess { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr); gap: 20px; align-items: start; }
+  .term { background: var(--term); color: var(--term-ink); border-radius: 10px; font: 12.5px/1.5 var(--mono); tab-size: 8;
+    white-space: pre; overflow: auto; padding: 0; margin: 0; max-height: 620px; }
+  .term .bar { display: flex; gap: 6px; align-items: center; padding: 9px 12px; background: #1B2633; position: sticky; top: 0; left: 0;
+    font: 500 12px var(--mono); color: var(--term-dim); white-space: normal; }
+  .term .bar i { width: 10px; height: 10px; border-radius: 50%; background: #3A4757; display: inline-block; }
+  .term .bar span { margin-left: 6px; overflow-wrap: anywhere; }
+  .term .body { padding: 12px 14px; }
+  .term .in { color: var(--input); font-weight: 500; }
+  .term .err { color: #FF8A80; }
+  .term .hl { background: rgba(255,209,102,.16); display: inline-block; min-width: 100%; }
+  .term .dim { color: var(--term-dim); }
+
+  .how { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; counter-reset: s; }
+  .how > div { background: var(--sheet); border: 1px solid var(--rule); padding: 16px; margin-left: -1px; min-width: 0; }
+  .how > div:first-child { border-radius: 10px 0 0 10px; margin-left: 0; }
+  .how > div:last-child { border-radius: 0 10px 10px 0; }
+  .how > div::before { counter-increment: s; content: counter(s); font: 600 13px var(--mono); color: var(--red-deep); display: block; }
+  .how .eq { font: 13px/1.5 var(--mono); background: var(--bg); border-radius: 6px; padding: 6px 8px; margin-top: 8px; overflow-wrap: anywhere; }
+
+  .bugs { display: grid; grid-template-columns: 280px minmax(0, 1fr); gap: 22px; align-items: start; }
+  .buglist { display: grid; gap: 4px; position: sticky; top: 12px; }
+  .buglist button { text-align: left; font: 14px/1.3 var(--sans); padding: 8px 10px; border-radius: 6px; border: 1px solid transparent;
+    background: transparent; color: var(--ink); cursor: pointer; display: flex; gap: 8px; }
+  .buglist button .n { font: 500 12px var(--mono); color: var(--red-deep); min-width: 1.4em; }
+  .buglist button span:last-child { overflow-wrap: anywhere; min-width: 0; }
+  .buglist button:hover { background: var(--sheet); border-color: var(--rule); }
+  .buglist button[aria-current="true"] { background: var(--ink); color: var(--bg); }
+  .buglist button[aria-current="true"] .n { color: var(--input); }
+  .pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; margin-top: 12px; }
+  .label { font: 600 13px var(--mono); margin: 0 0 6px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .tag { padding: 2px 8px; border-radius: 20px; font-size: 12px; border: 1px solid; }
+  .tag.y23 { color: var(--bad); background: var(--bad-w); border-color: var(--bad); }
+  .tag.y26 { color: var(--ok); background: var(--ok-w); border-color: var(--ok); }
+  .input-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 0; }
+  .input-chips code { background: var(--term); color: var(--input); }
+  footer { padding: 30px 0 50px; border-top: 1px solid var(--rule); color: var(--ink-soft); font-size: 15px; }
+
+  @media (max-width: 980px) {
+    .sess, .bugs { grid-template-columns: minmax(0, 1fr); }
+    .buglist { position: static; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); }
+    .how { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+    .how > div { margin: 0; border-radius: 10px !important; }
+    .how { gap: 10px; }
+  }
+  @media (max-width: 760px) {
+    .hero-grid, .pair { grid-template-columns: minmax(0, 1fr); }
+    .paper { font-size: 12.5px; padding: 18px 14px 28px; }
+  }
+  @media (max-width: 480px) { .how { grid-template-columns: minmax(0, 1fr); } }
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <p class="kicker">Java Core · console · 2023 → 2026</p>
+      <h1>Self-service <span>checkout</span></h1>
+      <p>A supermarket checkout in a terminal, written in plain Java in February 2023: a menu, nine products, a stock
+        discount, bonus cards, a receipt you can save, and a purchase given on the command line. Everything on this
+        page is <b>recorded from the real program</b>, and so is the receipt on the right.</p>
+      <div class="links">
+        <a class="btn primary" href="#sessions">Watch a session</a>
+        <a class="btn" href="https://codespaces.new/DmitryDerkach/Self-service_checkout_Project?quickstart=1">Try it in Codespaces</a>
+        <a class="btn" href="https://github.com/DmitryDerkach/Self-service_checkout_Project">GitHub repository</a>
+      </div>
+      <p class="recorded" id="recorded"></p>
+    </div>
+    <pre class="paper" id="heroReceipt" aria-label="A receipt printed by the program"></pre>
+  </div>
+</header>
+
+<main>
+<section id="sessions">
+  <div class="wrap">
+    <h2>Sessions at the checkout</h2>
+    <p class="lede">The input of the customer is shown in <span style="background:#121A24;color:#FFD166;padding:0 5px;border-radius:4px;font-family:'DM Mono',monospace">&gt; yellow</span>,
+      at the moment the program read it. On the right is the receipt from the same session.</p>
+    <div class="tabs" id="sessTabs" role="tablist"></div>
+    <div class="sess">
+      <div>
+        <pre class="term" id="sessTerm"></pre>
+        <p class="note" id="sessNote"></p>
+      </div>
+      <pre class="paper flat" id="sessReceipt"></pre>
+    </div>
+  </div>
+</section>
+
+<section id="how">
+  <div class="wrap">
+    <h2>How a receipt is computed</h2>
+    <p class="lede">Whole dollars only: every division drops the cents. The numbers below are those of the session
+      "A receipt with a stock discount and a bonus card".</p>
+    <div class="how">
+      <div><h3>Parse</h3><p class="note"><code>Validator</code> checks <code>id-quantity_id-quantity</code> with two regular
+        expressions, and since 2026 a quantity of 1–999.</p><div class="eq">1-2_3-6 → PORK × 2, SHRIMP × 6</div></div>
+      <div><h3>Line total</h3><p class="note"><code>Receipt.setTotalPrice</code>: price × quantity, minus 10% for a
+        <b>stock item</b> bought more than 5 times.</p><div class="eq">PORK 25 × 2 = 50<br>SHRIMP 10 × 6 = 60 − 6 = 54</div></div>
+      <div><h3>Sum</h3><p class="note"><code>bonusCardInfluence</code> adds the line totals: the intermediate amount.</p>
+        <div class="eq">50 + 54 = 104</div></div>
+      <div><h3>Bonus card</h3><p class="note"><code>BonusCards</code>: 111 → 10%, 222 → 20%, 333 → 30% of the whole receipt.</p>
+        <div class="eq">104 − 104 × 20 / 100 = 104 − 20 = 84</div></div>
+    </div>
+  </div>
+</section>
+
+<section id="bugs">
+  <div class="wrap">
+    <h2>Nine bugs of 2023, replayed</h2>
+    <p class="lede">The same input goes into two programs: the code of 2023 (commit <code id="c23"></code>, compiled from git
+      for this page) and the code of today. Lines that only one of them printed are highlighted.</p>
+    <div class="bugs">
+      <nav class="buglist" id="bugList" aria-label="bugs"></nav>
+      <div>
+        <div class="card"><h3 id="bugTitle"></h3><p class="note" id="bugNote" style="margin:0"></p>
+          <div class="input-chips" id="bugInput"></div></div>
+        <div class="pair">
+          <div><p class="label"><span class="tag y23">2023</span><span id="exit23"></span></p><pre class="term" id="term23"></pre></div>
+          <div><p class="label"><span class="tag y26">2026</span><span id="exit26"></span></p><pre class="term" id="term26"></pre></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    Source, README and the one-command scripts: <a href="https://github.com/DmitryDerkach/Self-service_checkout_Project">github.com/DmitryDerkach/Self-service_checkout_Project</a>.
+    The sessions are recorded by <code>site/capture.py</code> in GitHub Actions on every push.
+  </div>
+</footer>
+
+<script src="captures.js"></script>
+<script>
+(function () {
+  "use strict";
+  var C = window.CAPTURES;
+  var $ = function (id) { return document.getElementById(id); };
+  function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+
+  $("recorded").textContent = "Recorded from commit " + C.commit + " · " + C.generated;
+  $("c23").textContent = C.commit2023;
+
+  // the receipt: from the first "-----" line to the line with TOTAL
+  function receiptOf(out) {
+    var lines = out.split("\n"), start = -1, end = -1;
+    for (var i = 0; i < lines.length; i++) {
+      if (start < 0 && /^-{20,}$/.test(lines[i])) start = i;
+      if (start >= 0 && /^TOTAL:/.test(lines[i])) { end = i; break; }
+    }
+    if (start < 0 || end < 0) return null;
+    return lines.slice(start, end + 1).join("\n");
+  }
+  function paper(text) {
+    return esc(text).replace(/(CASH RECEIPT|TOTAL:.*)/g, "<b>$1</b>");
+  }
+  // lines that differ only by the typos fixed in 2026 count as the same line
+  function norm(l) {
+    return l.replace(/avaible/g, "available").replace(/[Pp]redifine/g, function (m) { return m[0] + "redefined"; })
+      .replace(/redefinedd/g, "redefined").replace(/incorect|inccorrect/g, "incorrect").replace(/succassfully/g, "successfully")
+      .replace(/aplied/g, "applied").replace(/userpredefined/g, "user-predefined").replace(/Generate  purchase/g, "Generate purchase")
+      .replace(/in-quantity_in-quantity/g, "id-quantity_id-quantity").replace(/allow program to processing/g, "allows the program to process")
+      .replace(/ \(1-999\)$/, "");
+  }
+  function term(out, title, other) {
+    var mark = {};
+    if (other) other.split("\n").forEach(function (l) { mark[norm(l)] = true; });
+    var body = out.split("\n").map(function (l) {
+      var cls = /^> /.test(l) ? "in" : (/^(Exception|\tat |Caused by)/.test(l) ? "err" : "");
+      var html = esc(l);
+      if (other && !mark[norm(l)] && l.trim() && !/^\s+Time:/.test(l)) html = '<span class="hl">' + html + "</span>";
+      return cls ? '<span class="' + cls + '">' + html + "</span>" : html;
+    }).join("\n");
+    return '<div class="bar"><i></i><i></i><i></i><span>' + esc(title) + '</span></div><div class="body">' + body + "</div>";
+  }
+
+  // hero
+  var main = C.sessions.filter(function (s) { return s.key === "receipt"; })[0];
+  $("heroReceipt").innerHTML = paper(receiptOf(main.run.out) || "");
+
+  // sessions
+  var S = C.sessions;
+  $("sessTabs").innerHTML = S.map(function (s, i) {
+    return '<button role="tab" data-i="' + i + '">' + esc(s.title) + "</button>";
+  }).join("");
+  function showSession(i) {
+    var s = S[i];
+    document.querySelectorAll("#sessTabs button").forEach(function (b) { b.setAttribute("aria-selected", String(+b.dataset.i === i)); });
+    var cmd = s.args.length ? "./run.sh args " + s.args.join(" ") : "./run.sh";
+    $("sessTerm").innerHTML = term(s.run.out, cmd);
+    $("sessTerm").scrollTop = 0;
+    $("sessNote").textContent = s.note;
+    var r = receiptOf(s.run.out);
+    $("sessReceipt").style.display = r ? "" : "none";
+    if (r) $("sessReceipt").innerHTML = paper(r);
+  }
+  document.querySelectorAll("#sessTabs button").forEach(function (b) { b.addEventListener("click", function () { showSession(+b.dataset.i); }); });
+  showSession(1);
+
+  // bugs
+  var B = C.bugs;
+  $("bugList").innerHTML = B.map(function (b, i) {
+    return '<button data-i="' + i + '"><span class="n">' + (i + 1) + "</span><span>" + esc(b.title) + "</span></button>";
+  }).join("");
+  function exitText(code) { return code === 0 ? "exit code 0" : "exit code " + code + " (crashed)"; }
+  function showBug(i) {
+    var b = B[i];
+    document.querySelectorAll("#bugList button").forEach(function (x) { x.setAttribute("aria-current", String(+x.dataset.i === i)); });
+    $("bugTitle").textContent = (i + 1) + ". " + b.title;
+    $("bugNote").textContent = b.note;
+    $("bugInput").innerHTML = '<span class="note">input:</span>' + b.input.split("|").map(function (x) { return "<code>" + esc(x) + "</code>"; }).join("") +
+      (b.args.length ? '<span class="note">arguments:</span>' + b.args.map(function (x) { return "<code>" + esc(x) + "</code>"; }).join("") : "");
+    // the greeting and the menu differ only by typos: compare without them
+    $("term23").innerHTML = term(b.before.out, "code of 2023", b.after.out);
+    $("term26").innerHTML = term(b.after.out, "code of 2026", b.before.out);
+    $("exit23").textContent = exitText(b.before.exit);
+    $("exit26").textContent = exitText(b.after.exit);
+    $("term23").scrollTop = 0; $("term26").scrollTop = 0;
+  }
+  document.querySelectorAll("#bugList button").forEach(function (x) { x.addEventListener("click", function () { showBug(+x.dataset.i); }); });
+  showBug(0);
+})();
+</script>
+</body>
+</html>
