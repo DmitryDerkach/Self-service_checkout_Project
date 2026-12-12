@@ -4,7 +4,7 @@
 
 Every session runs the real program through site/Capture.java, which prints each input line as "> line" when the
 program reads it. Normal sessions run on the code of this commit. The bug sessions run twice with the same input:
-on the code of 2023 (commit c87cb4b, compiled here from git) and on this commit's code.
+on the code of 2021 (commit c87cb4b of 2023 with the same files, compiled here from git) and on this commit's code.
 """
 import json
 import os

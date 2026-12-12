@@ -1,4 +1,4 @@
-# Self-service checkout (Java, 2023)
+# Self-service checkout (Java, 2021)
 
 [![Build, run and test](https://github.com/DmitryDerkach/Self-service_checkout_Project/actions/workflows/ci.yml/badge.svg)](https://github.com/DmitryDerkach/Self-service_checkout_Project/actions/workflows/ci.yml)
 [![The page](https://img.shields.io/badge/GitHub%20Pages-recorded%20sessions-E2574C)](https://dmitryderkach.github.io/Self-service_checkout_Project/)
@@ -6,19 +6,22 @@
 
 [![The page with recorded sessions](docs/images/page-hero.png)](https://dmitryderkach.github.io/Self-service_checkout_Project/)
 
-A project that emulates the operation of a self-service checkout, written in Java. This is the description of
-2023. It is a **console program in plain Java** (no libraries): a menu, a catalogue of nine products, a discount on
-stock items, bonus cards, a receipt that can be saved to a file, and a purchase given on the command line.
+A project that emulates the operation of a self-service checkout, written in Java as a **test assignment from
+Cleverteck** in November 2021. It is a **console program in plain Java** (no libraries): a menu, a catalogue of nine
+products, a discount on stock items, bonus cards, a receipt that can be saved to a file, and a purchase given on the
+command line. The text of the assignment is not kept, so everything below is described from the code.
 
-It was written in February 2023 as an Eclipse project, a learning project of my Java Core time, and committed in one go
-together with a jar exported from Eclipse (3 commits on 2023-02-01). In 2026 the bugs found by running it were fixed,
-and it got a Maven build, tests, a one-command start and a page with recorded sessions.
+It was written as an Eclipse project in three days (9 commits on 2021-11-19 ... 2021-11-21, with a jar exported from
+Eclipse in the later ones). In February 2023 the same files were committed again in one go (3 commits on 2023-02-01),
+and the repository started from that day; in 2026 the first history was added back (see [History](#history)).
+Also in 2026 the bugs found by running it were fixed, and it got a Maven build, tests, a one-command start and a page
+with recorded sessions.
 
 ## Three ways to see it work
 
 | | How | What you get |
 |---|---|---|
-| 🌐 **In the browser, nothing to install** | [**the page**](https://dmitryderkach.github.io/Self-service_checkout_Project/) | Sessions of the real program recorded by GitHub Actions: the questions, the answers and the receipt. Plus nine bugs of 2023 replayed on the code of 2023 and of 2026 with the same input |
+| 🌐 **In the browser, nothing to install** | [**the page**](https://dmitryderkach.github.io/Self-service_checkout_Project/) | Sessions of the real program recorded by GitHub Actions: the questions, the answers and the receipt. Plus nine bugs of 2021 replayed on the code of 2021 and of 2026 with the same input |
 | ☁️ **In GitHub Codespaces** | [**Open in Codespaces**](https://codespaces.new/DmitryDerkach/Self-service_checkout_Project?quickstart=1) | A cloud machine with JDK 17. The jar is built when the codespace is created. Type `./run.sh` in its terminal and you are at the checkout |
 | 💻 **On your machine** | `./run.sh` (Git Bash / Linux / macOS) or `.\run.ps1` (PowerShell) | The same with JDK 11+. See [How to run](#how-to-run) |
 
@@ -96,14 +99,15 @@ On the page every session shows the questions, the answers (in yellow) and the r
 
 ![A session on the page](docs/images/page-sessions.png)
 
-## The bugs of 2023
+## The bugs of 2021
 
 All of them were found by running the program, and all of them are covered by a test now. On the page each one is
-replayed with the same input on the code of 2023 (compiled from commit `c87cb4b`) and on the code of 2026:
+replayed with the same input on the code of 2021 (compiled from commit `c87cb4b`, whose files are identical to the last
+commit of November 2021) and on the code of 2026:
 
-![A bug of 2023 replayed next to the fixed code](docs/images/page-bugs.png)
+![A bug of 2021 replayed next to the fixed code](docs/images/page-bugs.png)
 
-| # | Input | 2023 | 2026 |
+| # | Input | 2021 | 2026 |
 |---|---|---|---|
 | 1 | `2`, `0-6` (6 × MILK) | 11$: 10% off, although MILK is not a stock item. The mark `Stock item!` did not change anything | 12$: the discount is only for stock items |
 | 2 | bonus card question answered `X` | "try again", but no new question; the receipt ended with the word **`null`** | the question is repeated |
@@ -124,7 +128,7 @@ and Y brings back the menu.
 ```text
 Self-service_checkout_Project/
 ├── run.sh / run.ps1                  one command for everything (see below)
-├── SelfServiceCheckout/              the Eclipse project of 2023 (the folder was "SelfServiceCheckcout")
+├── SelfServiceCheckout/              the Eclipse project of 2021 (the folder was "CleverTech", later "SelfServiceCheckcout")
 │   ├── pom.xml                       2026: Maven build, the folders of Eclipse are kept
 │   ├── mvnw / mvnw.cmd / .mvn/       Maven Wrapper (Maven 3.9.16 is downloaded on the first run)
 │   ├── src/
@@ -173,7 +177,7 @@ java -jar target/self-service-checkout.jar       # the checkout
 java -jar target/self-service-checkout.jar 1-2_3-6 333
 ```
 
-The jar has `Main-Class: runner.ApplicationRunner` in its manifest, like the jar exported from Eclipse in 2023.
+The jar has `Main-Class: runner.ApplicationRunner` in its manifest, like the jar exported from Eclipse in 2021.
 
 ### In an IDE
 
@@ -188,9 +192,20 @@ menu item 3 go into the run configuration.
 - **"Wrong input!"** for a correct-looking purchase: no spaces, `_` between the parts, a one-digit id 0–8 and a
   quantity of 1–999, e.g. `0-1_8-12`.
 
+## History
+
+| When | What |
+|---|---|
+| 2021-11-19 ... 2021-11-21 | 9 commits: the project as a test assignment from Cleverteck (the folder was `CleverTech`, here it is shown as `SelfServiceCheckout`; the jar exported from Eclipse is in the later commits). This history lived only in a local clone and was added back to this repository in December 2026 |
+| 2023-02-01 | the same files committed again in one go (3 commits, the folder `SelfServiceCheckcout`); the commit `c87cb4b` is the code the page replays the bugs on |
+| 2026-12 | the clean-up below: bugs, Maven build, tests, the page |
+
+The five source files and the jar of `c87cb4b` and of the last commit of 2021 are identical byte for byte (checked
+by the git hashes of the files).
+
 ## 2026 clean-up
 
-**Bugs** (all marked `// fix 2026` in the code, each one covered by a test, see [the table above](#the-bugs-of-2023)):
+**Bugs** (all marked `// fix 2026` in the code, each one covered by a test, see [the table above](#the-bugs-of-2021)):
 the stock discount, the `null` in the receipt, the save question, the quantity 0 / overflow / `NumberFormatException`,
 the recursive `main(null)`, three arguments, the end of the input. And "N" to the save question goes back to the
 menu instead of ending the session.
@@ -201,12 +216,12 @@ menu instead of ending the session.
 `in-quantity_in-quantity_etc` instead of `id-quantity_id-quantity_etc`.
 
 **Infrastructure**
-- Maven (`pom.xml` with the folders of Eclipse: `src`, tests in `test`), Maven Wrapper 3.9.16, Java 11 like the jar of 2023.
+- Maven (`pom.xml` with the folders of Eclipse: `src`, tests in `test`), Maven Wrapper 3.9.16, Java 11 like the jar of 2021.
 - `run.sh` / `run.ps1`; JUnit 5 tests: 26 validator cases, 5 receipt calculations, 16 whole sessions. The sessions
   run the program as a separate process (it ends with `System.exit` and keeps one `Scanner` for the whole session).
   Every fix was checked the other way round too: with the fix reverted, a test fails.
 - GitHub Actions on Java 11 / 17 / 21: the tests, the demo, sessions with piped input, the executable jar.
-  Then it records the sessions (also on the code of 2023) and deploys the page.
+  Then it records the sessions (also on the code of 2021) and deploys the page.
 - GitHub Codespaces (`.devcontainer/`).
 
 **Housekeeping**

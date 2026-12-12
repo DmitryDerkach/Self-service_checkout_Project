@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- 2026: Maven build for the Eclipse project of 2023 (the folder layout is kept: sources in src/).
-     ./mvnw package -> target/self-service-checkout.jar (java -jar, the same as JARFileArchive/ExecutableJAR.jar of 2023)
+<!-- 2026: Maven build for the Eclipse project of 2021 (the folder layout is kept: sources in src/).
+     ./mvnw package -> target/self-service-checkout.jar (java -jar, the same as JARFileArchive/ExecutableJAR.jar of 2021)
      ./mvnw test    -> unit tests and whole checkout sessions (test/) -->
 <project xmlns="http://maven.apache.org/POM/4.0.0"
          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
@@ -10,11 +10,11 @@
     <groupId>io.github.dmitryderkach</groupId>
     <artifactId>self-service-checkout</artifactId>
     <version>1.0.0</version>
-    <name>Self-service checkout (2023)</name>
+    <name>Self-service checkout (2021)</name>
 
     <properties>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-        <!-- the jar of 2023 was compiled for Java 11 (class file version 55) -->
+        <!-- the jar of 2021 was compiled for Java 11 (class file version 55) -->
         <maven.compiler.release>11</maven.compiler.release>
         <junit.version>5.14.4</junit.version>
     </properties>
@@ -43,7 +43,7 @@
                 <artifactId>maven-surefire-plugin</artifactId>
                 <version>3.6.1</version>
             </plugin>
-            <!-- an executable jar, like the one Eclipse exported in 2023: Main-Class runner.ApplicationRunner -->
+            <!-- an executable jar, like the one Eclipse exported in 2021: Main-Class runner.ApplicationRunner -->
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-jar-plugin</artifactId>

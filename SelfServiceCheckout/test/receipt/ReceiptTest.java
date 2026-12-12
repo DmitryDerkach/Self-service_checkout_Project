@@ -35,7 +35,7 @@ class ReceiptTest {
 
     @Test
     void regularItemHasNoDiscountEvenMoreThanFive() {
-        // fix 2026: MILK (id 0) is not a stock item - in 2023 it got 10% too: 6 x 2$ = 12$ -> 11$
+        // fix 2026: MILK (id 0) is not a stock item - in 2021 it got 10% too: 6 x 2$ = 12$ -> 11$
         assertEquals(12, receipt("0-6").getTotalPrice(0));
     }
 

@@ -55,7 +55,7 @@ jobs:
           has "$demo" "TOTAL:            	  \$84"
           has "$demo" "TOTAL:            	  \$73"
           hasnt "$demo" "Exception"
-          # 6 x MILK is not a stock item: 12$ (it was 11$ in 2023), 6 x SHRIMP is: 54$
+          # 6 x MILK is not a stock item: 12$ (it was 11$ in 2021), 6 x SHRIMP is: 54$
           start="$(cat "$RUNNER_TEMP/start.out")"
           has "$start" " 6     MILK         2     12 "
           has "$start" "TOTAL:            	  \$66"
@@ -85,14 +85,14 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          # the page replays the bugs on the code of 2023 too (commit c87cb4b)
+          # the page replays the bugs on the code of 2021 too (commit c87cb4b, the same files)
           fetch-depth: 0
       - uses: actions/setup-java@v6.1.0
         with:
           distribution: temurin
           java-version: 17
           cache: maven
-      - name: Record the sessions (2023 and 2026 code)
+      - name: Record the sessions (2021 and 2026 code)
         run: python3 site/capture.py
       - name: Build the site
         run: |

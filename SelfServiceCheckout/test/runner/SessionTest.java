@@ -21,7 +21,7 @@ import org.junit.jupiter.api.io.TempDir;
 
 /* Описание (2026): целые сессии на кассе — так, как их проходит покупатель: программа запускается отдельным
  * процессом (она завершается через System.exit, а Scanner у неё один на всё время работы), ввод подаётся
- * строками, проверяется напечатанное и код выхода. Каждый тест — сценарий, который в 2023 году работал
+ * строками, проверяется напечатанное и код выхода. Каждый тест — сценарий, который в 2021 году работал
  * неправильно, или основной путь. */
 @Timeout(60)
 class SessionTest {
@@ -76,7 +76,7 @@ class SessionTest {
 
     @Test
     void regularProductGetsNoQuantityDiscount() throws Exception {
-        // fix 2026: 6 x MILK was 11$ in 2023
+        // fix 2026: 6 x MILK was 11$ in 2021
         Result r = session("2\n0-6\nN\nN\n");
         assertTrue(r.out.contains(" 6     MILK         2     12 "), r.out);
     }

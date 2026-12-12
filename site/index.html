@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Self-service checkout</title>
-<meta name="description" content="A console self-service checkout written in Java in 2023: recorded sessions of the real program, how a receipt is computed, and nine bugs of 2023 replayed next to the fixed code.">
+<meta name="description" content="A console self-service checkout written in Java in 2021 as a test assignment from Cleverteck: recorded sessions of the real program, how a receipt is computed, and nine bugs of 2021 replayed next to the fixed code.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231E2A3A'/%3E%3Cpath d='M9 6h14v20l-2.3-1.6L18.3 26 16 24.4 13.7 26l-2.4-1.6L9 26z' fill='%23FFF8E7'/%3E%3Cpath d='M12 11h8M12 15h8M12 19h5' stroke='%23E2574C' stroke-width='1.8'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -127,9 +127,9 @@
 <header class="hero">
   <div class="wrap hero-grid">
     <div>
-      <p class="kicker">Java Core · console · 2023 → 2026</p>
+      <p class="kicker">Java Core · console · 2021 → 2026</p>
       <h1>Self-service <span>checkout</span></h1>
-      <p>A supermarket checkout in a terminal, written in plain Java in February 2023: a menu, nine products, a stock
+      <p>A supermarket checkout in a terminal, written in plain Java in November 2021 as a test assignment from Cleverteck: a menu, nine products, a stock
         discount, bonus cards, a receipt you can save, and a purchase given on the command line. Everything on this
         page is <b>recorded from the real program</b>, and so is the receipt on the right.</p>
       <div class="links">
@@ -180,8 +180,8 @@
 
 <section id="bugs">
   <div class="wrap">
-    <h2>Nine bugs of 2023, replayed</h2>
-    <p class="lede">The same input goes into two programs: the code of 2023 (commit <code id="c23"></code>, compiled from git
+    <h2>Nine bugs of 2021, replayed</h2>
+    <p class="lede">The same input goes into two programs: the code of 2021 (commit <code id="c23"></code>, compiled from git
       for this page) and the code of today. Lines that only one of them printed are highlighted.</p>
     <div class="bugs">
       <nav class="buglist" id="bugList" aria-label="bugs"></nav>
@@ -189,7 +189,7 @@
         <div class="card"><h3 id="bugTitle"></h3><p class="note" id="bugNote" style="margin:0"></p>
           <div class="input-chips" id="bugInput"></div></div>
         <div class="pair">
-          <div><p class="label"><span class="tag y23">2023</span><span id="exit23"></span></p><pre class="term" id="term23"></pre></div>
+          <div><p class="label"><span class="tag y23">2021</span><span id="exit23"></span></p><pre class="term" id="term23"></pre></div>
           <div><p class="label"><span class="tag y26">2026</span><span id="exit26"></span></p><pre class="term" id="term26"></pre></div>
         </div>
       </div>
@@ -286,7 +286,7 @@
     $("bugInput").innerHTML = '<span class="note">input:</span>' + b.input.split("|").map(function (x) { return "<code>" + esc(x) + "</code>"; }).join("") +
       (b.args.length ? '<span class="note">arguments:</span>' + b.args.map(function (x) { return "<code>" + esc(x) + "</code>"; }).join("") : "");
     // the greeting and the menu differ only by typos: compare without them
-    $("term23").innerHTML = term(b.before.out, "code of 2023", b.after.out);
+    $("term23").innerHTML = term(b.before.out, "code of 2021", b.after.out);
     $("term26").innerHTML = term(b.after.out, "code of 2026", b.before.out);
     $("exit23").textContent = exitText(b.before.exit);
     $("exit26").textContent = exitText(b.after.exit);
